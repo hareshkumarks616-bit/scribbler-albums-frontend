@@ -19,8 +19,20 @@
     }
     h2 { margin-bottom: 10px; }
     p { color: #555; margin: 6px 0; }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #ddd;
+      border-top-color: #1677ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 14px 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
     a.btn {
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 10px 18px;
       background: #1677ff;
       color: #fff;
@@ -32,31 +44,39 @@
 </head>
 <body>
   <h2>ScribblerBlogs</h2>
-  <p id="status">Waking up server. Retrying shortly...</p>
+  <div class="spinner"></div>
+  <p id="status">Waking up server...</p>
   <p>Please wait while we connect you.</p>
   <a class="btn" href="https://scribbler-cms.onrender.com/">Open Scribbler-CMS Now</a>
 
   <script>
     const LIVE_URL = "https://scribbler-cms.onrender.com/";
+    let attempt = 0;
 
     async function checkServerAndRedirect() {
+      attempt++;
+      const statusEl = document.getElementById("status");
+      statusEl.textContent =
+        attempt === 1
+          ? "Checking server status..."
+          : `Waking up server (attempt ${attempt})...`;
+
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
       try {
-        // With mode: "no-cors", a resolved promise means the server is reachable.
-        // Do NOT check res.ok here because opaque responses always have status 0.
         await fetch(LIVE_URL, {
+          method: "GET",
           mode: "no-cors",
           cache: "no-store",
           signal: controller.signal
         });
         clearTimeout(timeoutId);
-        document.getElementById("status").textContent = "Server is live! Redirecting...";
+        statusEl.textContent = "Server is live! Redirecting...";
         window.location.replace(LIVE_URL);
       } catch (err) {
         clearTimeout(timeoutId);
-        setTimeout(checkServerAndRedirect, 3000);
+        setTimeout(checkServerAndRedirect, 4000);
       }
     }
 
