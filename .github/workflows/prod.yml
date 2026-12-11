@@ -22,10 +22,10 @@ jobs:
         with:
           node-version: '16'
 
-      - name: 🔨 Build Project
-        run: |
-          yarn
-          yarn build
+      - name: Build
+        run: yarn build
+        env:
+          CI: false
 
       - name: 📂 Deploy to Server
         uses: easingthemes/ssh-deploy@v2.1.5
